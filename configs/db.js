@@ -1,13 +1,19 @@
-import mongoose from "mongoose";
-import dotenv from "dotenv";
+import mysql from 'mysql2/promise';
+import 'dotenv/config';
 
-const connectDB = async ()=>{
-    try{
-        mongoose.connection.on('connected', ()=> console.log("Database Connected"));
-        await mongoose.connect(`${process.env.MONGODB_URL}/veggiescart`)
-    } catch (error) {
-        console.error("MongoDB connection error:", error.message)
-    }
-}
+/**
+ * Create a connection pool to the MySQL database
+ * The pool allows multiple clients to connect and query the database concurrently
+ */
+const pool = mysql.createPool({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+});
 
-export default connectDB;
+
+export default pool;
